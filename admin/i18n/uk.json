@@ -1,0 +1,17 @@
+{
+  "pvnode access": "Доступ до pvnode",
+  "API key": "API-ключ",
+  "Starts with sk_live_ – create it at pvnode.com": "Починається з sk_live_ – створюється на pvnode.com",
+  "Site": "Об'єкт",
+  "Select your pvnode site (adapter instance must be running). Leave empty if you only have one site.": "Виберіть об'єкт pvnode (екземпляр має працювати). Залиште порожнім, якщо об'єкт один.",
+  "Data": "Дані",
+  "Your plan is detected automatically. The adapter only requests new data when pvnode has computed a new forecast (Free: 1×/day, Light: hourly, Plus: up to every 15 min) and shows the remaining monthly requests in info.requestsRemaining.": "Тариф визначається автоматично. Адаптер запитує дані лише після розрахунку нового прогнозу pvnode (Free: 1×/день, Light: щогодини, Plus: до кожних 15 хв) і показує залишок запитів у info.requestsRemaining.",
+  "Forecast days (0 = plan maximum)": "Днів прогнозу (0 = максимум тарифу)",
+  "Weather (temperature, wind, rain …)": "Погода (температура, вітер, дощ …)",
+  "Irradiance (GHI, DHI, BNI)": "Інсоляція (GHI, DHI, BNI)",
+  "Clear-sky power": "Потужність при ясному небі",
+  "Variability band (min/max, paid plans)": "Діапазон коливань (мін/макс, платні тарифи)",
+  "Used automatically if your plan includes it": "Використовується автоматично, якщо входить у тариф",
+  "Create SVG charts for VIS (html.*)": "Створювати SVG-графіки для VIS (html.*)",
+  "pvnode.com": "pvnode.com"
+}

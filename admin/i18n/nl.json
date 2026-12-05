@@ -1,0 +1,17 @@
+{
+  "pvnode access": "pvnode-toegang",
+  "API key": "API-sleutel",
+  "Starts with sk_live_ – create it at pvnode.com": "Begint met sk_live_ – aan te maken op pvnode.com",
+  "Site": "Locatie",
+  "Select your pvnode site (adapter instance must be running). Leave empty if you only have one site.": "Kies je pvnode-locatie (instantie moet draaien). Leeg laten als er maar één locatie is.",
+  "Data": "Gegevens",
+  "Your plan is detected automatically. The adapter only requests new data when pvnode has computed a new forecast (Free: 1×/day, Light: hourly, Plus: up to every 15 min) and shows the remaining monthly requests in info.requestsRemaining.": "Je abonnement wordt automatisch herkend. De adapter vraagt alleen gegevens op als pvnode een nieuwe voorspelling heeft berekend (Free: 1×/dag, Light: elk uur, Plus: tot elke 15 min) en toont de resterende maandelijkse verzoeken in info.requestsRemaining.",
+  "Forecast days (0 = plan maximum)": "Voorspellingsdagen (0 = maximum van abonnement)",
+  "Weather (temperature, wind, rain …)": "Weer (temperatuur, wind, regen …)",
+  "Irradiance (GHI, DHI, BNI)": "Instraling (GHI, DHI, BNI)",
+  "Clear-sky power": "Vermogen bij heldere hemel",
+  "Variability band (min/max, paid plans)": "Variatieband (min/max, betaalde abonnementen)",
+  "Used automatically if your plan includes it": "Wordt automatisch gebruikt als je abonnement het bevat",
+  "Create SVG charts for VIS (html.*)": "SVG-grafieken voor VIS maken (html.*)",
+  "pvnode.com": "pvnode.com"
+}

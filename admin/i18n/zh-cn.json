@@ -1,0 +1,17 @@
+{
+  "pvnode access": "pvnode 访问",
+  "API key": "API 密钥",
+  "Starts with sk_live_ – create it at pvnode.com": "以 sk_live_ 开头 – 在 pvnode.com 创建",
+  "Site": "站点",
+  "Select your pvnode site (adapter instance must be running). Leave empty if you only have one site.": "选择您的 pvnode 站点（实例必须正在运行）。如果只有一个站点，请留空。",
+  "Data": "数据",
+  "Your plan is detected automatically. The adapter only requests new data when pvnode has computed a new forecast (Free: 1×/day, Light: hourly, Plus: up to every 15 min) and shows the remaining monthly requests in info.requestsRemaining.": "系统会自动识别您的套餐。适配器仅在 pvnode 计算出新预测后才请求数据（Free：每天 1 次，Light：每小时，Plus：最多每 15 分钟），并在 info.requestsRemaining 中显示本月剩余请求数。",
+  "Forecast days (0 = plan maximum)": "预测天数（0 = 套餐上限）",
+  "Weather (temperature, wind, rain …)": "天气（温度、风、降雨 …）",
+  "Irradiance (GHI, DHI, BNI)": "辐照度（GHI、DHI、BNI）",
+  "Clear-sky power": "晴空功率",
+  "Variability band (min/max, paid plans)": "波动区间（最小/最大，付费套餐）",
+  "Used automatically if your plan includes it": "如果您的套餐包含此功能，将自动使用",
+  "Create SVG charts for VIS (html.*)": "为 VIS 生成 SVG 图表（html.*）",
+  "pvnode.com": "pvnode.com"
+}

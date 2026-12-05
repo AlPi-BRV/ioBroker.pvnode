@@ -1,0 +1,17 @@
+{
+  "pvnode access": "Dostęp do pvnode",
+  "API key": "Klucz API",
+  "Starts with sk_live_ – create it at pvnode.com": "Zaczyna się od sk_live_ – utwórz go na pvnode.com",
+  "Site": "Lokalizacja",
+  "Select your pvnode site (adapter instance must be running). Leave empty if you only have one site.": "Wybierz lokalizację pvnode (instancja musi działać). Pozostaw puste, jeśli jest tylko jedna.",
+  "Data": "Dane",
+  "Your plan is detected automatically. The adapter only requests new data when pvnode has computed a new forecast (Free: 1×/day, Light: hourly, Plus: up to every 15 min) and shows the remaining monthly requests in info.requestsRemaining.": "Plan jest wykrywany automatycznie. Adapter pobiera dane tylko wtedy, gdy pvnode obliczy nową prognozę (Free: 1×/dzień, Light: co godzinę, Plus: nawet co 15 min) i pokazuje pozostałe miesięczne zapytania w info.requestsRemaining.",
+  "Forecast days (0 = plan maximum)": "Dni prognozy (0 = maksimum planu)",
+  "Weather (temperature, wind, rain …)": "Pogoda (temperatura, wiatr, deszcz …)",
+  "Irradiance (GHI, DHI, BNI)": "Napromieniowanie (GHI, DHI, BNI)",
+  "Clear-sky power": "Moc przy bezchmurnym niebie",
+  "Variability band (min/max, paid plans)": "Pasmo zmienności (min/maks, plany płatne)",
+  "Used automatically if your plan includes it": "Używane automatycznie, jeśli plan to obejmuje",
+  "Create SVG charts for VIS (html.*)": "Twórz wykresy SVG dla VIS (html.*)",
+  "pvnode.com": "pvnode.com"
+}
