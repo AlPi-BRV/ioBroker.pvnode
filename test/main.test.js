@@ -350,6 +350,96 @@ test('compute loop uses setTimeout chain, no setInterval', async () => {
     assert.ok(next.length >= 1, 'next compute scheduled');
 });
 
+/** old forecast as pvnode may return it shortly after midnight: yesterday + today, no tomorrow */
+function staleAfterMidnight(payload) {
+    const p = JSON.parse(JSON.stringify(payload));
+    const fmt = ms => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Berlin' }).format(new Date(ms));
+    const [d0, d1] = [p.daily[0].date, p.daily[1].date];
+    const yesterday = fmt(Date.now() - 86400000);
+    const today = fmt(Date.now());
+    const map = s => s.replace(d0, yesterday).replace(d1, today);
+    p.daily.forEach(d => (d.date = map(d.date)));
+    p.values.forEach(v => (v.timestamp = map(v.timestamp)));
+    p.strings.forEach(v => (v.timestamp = map(v.timestamp)));
+    p.next_poll_at = new Date(Date.now() + 23 * 3600000).toISOString();
+    return p;
+}
+
+const RETRY_MS = 45 * 60000;
+const flush = async () => {
+    for (let i = 0; i < 5; i++) {
+        await new Promise(r => setImmediate(r));
+    }
+};
+
+test('tomorrow missing: asks again after 45 min, at most 4 times per day', async () => {
+    const stale = staleAfterMidnight(freePayload);
+    const calls = mockFetch(url => (url.includes('/v2/sites/') ? { status: 200, body: [SITE] } : { status: 200, body: stale, headers: quota(33) }));
+    const a = createAdapter({ config: { ...baseConfig, useVariability: false } });
+    await a.handlers.ready();
+    const forecastCalls = () => calls.filter(c => c.url.includes('/forecast/')).length;
+    assert.strictEqual(forecastCalls(), 1);
+
+    for (let n = 1; n <= 4; n++) {
+        const retry = a.timers.find(t => t.type === 'timeout' && t.ms === RETRY_MS);
+        assert.ok(retry, `retry ${n} scheduled in 45 min`);
+        assert.ok(a.logs.some(l => l.includes(`(${n}/4)`)), `log for retry ${n}`);
+        a.clearTimeout(retry);
+        retry.fn();
+        await flush();
+        assert.strictEqual(forecastCalls(), n + 1);
+    }
+    // 5th time: back to the regular next_poll_at
+    assert.ok(!a.timers.some(t => t.type === 'timeout' && t.ms === RETRY_MS), 'no 5th retry');
+    assert.ok(a.timers.some(t => t.type === 'timeout' && t.ms > 22 * 3600000), 'regular poll scheduled');
+    assert.ok(a.logs.some(l => l.includes('waiting for the next regular update')));
+});
+
+test('tomorrow arrives on retry: back to next_poll_at', async () => {
+    const stale = staleAfterMidnight(freePayload);
+    const fresh = shiftToToday(freePayload);
+    let n = 0;
+    mockFetch(url => {
+        if (url.includes('/v2/sites/')) {
+            return { status: 200, body: [SITE] };
+        }
+        n++;
+        return { status: 200, body: n === 1 ? stale : fresh, headers: quota(33) };
+    });
+    const a = createAdapter({ config: { ...baseConfig, useVariability: false } });
+    await a.handlers.ready();
+    assert.strictEqual(a.states.get('tomorrow.energy').val, null);
+    const retry = a.timers.find(t => t.type === 'timeout' && t.ms === RETRY_MS);
+    a.clearTimeout(retry);
+    retry.fn();
+    await flush();
+    assert.strictEqual(a.states.get('tomorrow.energy').val, 9.33);
+    assert.ok(!a.timers.some(t => t.type === 'timeout' && t.ms === RETRY_MS));
+    assert.ok(a.timers.some(t => t.type === 'timeout' && t.ms > 2 * 3600000), 'regular poll scheduled');
+});
+
+test('tomorrow missing but quota low: no extra request', async () => {
+    const stale = staleAfterMidnight(freePayload);
+    const reset = new Date(Date.now() + 20 * 86400000).toISOString();
+    mockFetch(url =>
+        url.includes('/v2/sites/')
+            ? { status: 200, body: [SITE] }
+            : { status: 200, body: stale, headers: { ...quota(230), 'RequestLimit-Reset': reset } },
+    );
+    const a = createAdapter({ config: { ...baseConfig, useVariability: false } });
+    await a.handlers.ready();
+    assert.ok(!a.timers.some(t => t.type === 'timeout' && t.ms === RETRY_MS));
+    assert.ok(a.logs.some(l => l.includes('quota is low')));
+});
+
+test('forecast for one day only: no retry for tomorrow', async () => {
+    const stale = staleAfterMidnight(freePayload);
+    mockFetch(url => (url.includes('/v2/sites/') ? { status: 200, body: [SITE] } : { status: 200, body: stale, headers: quota(33) }));
+    const a = createAdapter({ config: { ...baseConfig, useVariability: false, forecastDays: 1 } });
+    await a.handlers.ready();
+    assert.ok(!a.timers.some(t => t.type === 'timeout' && t.ms === RETRY_MS));
+});
+
 test('invalid key: stops without forecast request', async () => {
     const calls = mockFetch(() => ({ status: 401, body: { detail: 'Invalid API key' } }));
     const a = createAdapter({ config: baseConfig });

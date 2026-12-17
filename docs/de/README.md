@@ -13,6 +13,7 @@ PV-Ertragsprognose von [pvnode.com](https://pvnode.com) für ioBroker.
 - Er fragt pvnode nur ab, wenn dort eine neue Prognose berechnet wurde. Im kostenlosen Plan ist das etwa einmal am Tag.
 - Die letzte Prognose wird gespeichert. Nach einem Neustart wird nicht sofort neu abgefragt.
 - Aktuelle Leistung, Restertrag heute und Spitzenleistung werden alle 5 Minuten lokal aus der Prognosekurve berechnet. Das kostet keine Anfragen.
+- Fehlt in der Antwort noch die Prognose für morgen (z. B. beim Free-Plan kurz nach Mitternacht), fragt der Adapter nach 45 Minuten erneut nach – höchstens 4-mal am Tag und nur, wenn das Monatskontingent für den Rest des Monats reicht.
 - Der Plan (Kostenlos, Light, Plus) wird automatisch erkannt.
 
 ## Die wichtigsten Datenpunkte
@@ -42,4 +43,4 @@ Vielen Dank an das pvnode-Team für ihren Dienst und die offene API, die diesen 
 
 ## Unterstützung
 
-Wenn dir der Adapter hilft: [☕ Spendier mir einen Kaffee](https://buymeacoffee.com/alpi_brv)
+Wenn dir der Adapter hilft: [☕ Spendier mir einen Kaffee](https://buymeacoffee.com/alpi_brv) oder per [PayPal](https://paypal.me/AlPiBRV)

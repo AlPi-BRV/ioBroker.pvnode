@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "pvnode",
-    "version": "0.2.5",
+    "version": "0.2.6",
     "news": {
+      "0.2.6": {
+        "en": "If the forecast for tomorrow is missing (Free plan shortly after midnight), ask again after 45 minutes (max. 4 times per day, only with enough quota); PayPal donation button; settings page texts in i18n files",
+        "de": "Fehlt die Prognose für morgen (Free-Plan kurz nach Mitternacht), wird nach 45 Minuten erneut abgefragt (höchstens 4-mal am Tag, nur bei genug Kontingent); PayPal-Spendenbutton; Texte der Einstellungsseite in i18n-Dateien",
+        "ru": "Если прогноз на завтра отсутствует (бесплатный план вскоре после полуночи), повторный запрос через 45 минут (не более 4 раз в день, только при достаточном лимите); кнопка пожертвования PayPal; тексты настроек в файлах i18n",
+        "pt": "Se faltar a previsão para amanhã (plano gratuito pouco depois da meia-noite), nova consulta após 45 minutos (no máx. 4 vezes por dia, só com quota suficiente); botão de doação PayPal; textos da página de configurações em ficheiros i18n",
+        "nl": "Ontbreekt de voorspelling voor morgen (gratis abonnement kort na middernacht), dan wordt na 45 minuten opnieuw opgevraagd (max. 4 keer per dag, alleen bij voldoende quotum); PayPal-donatieknop; teksten van de instellingenpagina in i18n-bestanden",
+        "fr": "Si la prévision de demain manque (offre gratuite peu après minuit), nouvelle requête après 45 minutes (4 fois par jour au maximum, seulement avec un quota suffisant) ; bouton de don PayPal ; textes de la page de configuration dans des fichiers i18n",
+        "it": "Se manca la previsione per domani (piano gratuito poco dopo mezzanotte), nuova richiesta dopo 45 minuti (max. 4 volte al giorno, solo con quota sufficiente); pulsante di donazione PayPal; testi della pagina impostazioni in file i18n",
+        "es": "Si falta la previsión de mañana (plan gratuito poco después de medianoche), se vuelve a consultar a los 45 minutos (máx. 4 veces al día, solo con cuota suficiente); botón de donación de PayPal; textos de la página de configuración en archivos i18n",
+        "pl": "Jeśli brakuje prognozy na jutro (plan darmowy tuż po północy), ponowne zapytanie po 45 minutach (maks. 4 razy dziennie, tylko przy wystarczającym limicie); przycisk darowizny PayPal; teksty strony ustawień w plikach i18n",
+        "uk": "Якщо прогноз на завтра відсутній (безкоштовний план невдовзі після опівночі), повторний запит через 45 хвилин (не більше 4 разів на день, лише за достатнього ліміту); кнопка пожертви PayPal; тексти сторінки налаштувань у файлах i18n",
+        "zh-cn": "如果缺少明天的预测（免费计划在午夜后不久），45 分钟后再次请求（每天最多 4 次，仅在配额充足时）；PayPal 捐赠按钮；设置页面文本改为 i18n 文件"
+      },
       "0.2.5": {
         "en": "Chart numbers use the decimal separator from the system settings; 5-minute computation can no longer overlap",
         "de": "Zahlen in den Diagrammen nutzen das Dezimaltrennzeichen aus den Systemeinstellungen; die 5-Minuten-Berechnung kann sich nicht mehr überschneiden",

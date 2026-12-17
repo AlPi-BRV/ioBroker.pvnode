@@ -6,6 +6,7 @@
  *
  * Polling follows pvnode's integration guidelines:
  * - poll at next_poll_at (+30 s), clamped to 1 min .. 24 h, fallback 1 h
+ * - if the answer has no day after today, ask again after 45 min (max. 4x per day, only with enough quota)
  * - plan features are detected from `available`, never from plan names
  * - variability (paid) is probed once; a 403 for it is not counted
  * - the last payload is persisted and reused after a restart
@@ -26,6 +27,9 @@ const MIN_DELAY_MS = 60 * 1000;
 const MAX_DELAY_MS = 24 * 3600 * 1000;
 const FALLBACK_DELAY_MS = 3600 * 1000;
 const COMPUTE_INTERVAL_MS = 5 * 60 * 1000;
+// if pvnode has not yet published tomorrow (e.g. Free plan shortly after midnight), ask again
+const MISSING_DAY_RETRY_MS = 45 * 60 * 1000;
+const MISSING_DAY_MAX_RETRIES = 4;
 const MAX_DAYS = 8;
 const MAX_STRINGS = 8;
 
@@ -67,6 +71,8 @@ class Pvnode extends utils.Adapter {
         this.available = null;
         this.variabilityAllowed = undefined;
         this.errorCount = 0;
+        this.quota = null;
+        this.missingDay = null;
         this.polling = false;
         this.stopped = false;
         this.created = new Set();
@@ -156,7 +162,7 @@ class Pvnode extends utils.Adapter {
         const restored = await this.restoreCache();
         if (restored && restored.nextPollAt && restored.nextPollAt > Date.now()) {
             this.log.info(`Using cached forecast, next poll at ${new Date(restored.nextPollAt).toISOString()}`);
-            this.schedulePoll(restored.nextPollAt - Date.now() + this.pollOffsetMs);
+            this.schedulePoll(this.nextPollDelay(restored.payload, restored.nextPollAt));
         } else {
             await this.poll();
         }
@@ -234,6 +240,73 @@ class Pvnode extends utils.Adapter {
         this.log.debug(`Next poll in ${Math.round(delay / 60000)} min`);
     }
 
+    /**
+     * True if the payload contains a forecast day after today (local time of the site).
+     * If the user asked for one day only, tomorrow is not expected.
+     *
+     * @param {object} body forecast payload
+     */
+    hasNextDay(body) {
+        if (Number(this.config.forecastDays) === 1) {
+            return true;
+        }
+        const tz = (body && body.timezone) || (this.prepared && this.prepared.tz) || 'UTC';
+        const today = localDate(Date.now(), tz);
+        return ((body && body.daily) || []).some(d => d && typeof d.date === 'string' && d.date > today);
+    }
+
+    /**
+     * Extra requests are only spent if the rest of the month stays covered
+     * (one regular request per remaining day plus a reserve).
+     */
+    quotaAllowsRetry() {
+        const q = this.quota;
+        if (!q || typeof q.remaining !== 'number' || q.remaining < 0) {
+            return true; // unmetered or unknown
+        }
+        const reset = q.reset ? Date.parse(q.reset) : NaN;
+        const daysLeft = Number.isFinite(reset) ? Math.max(1, Math.ceil((reset - Date.now()) / 86400000)) : 31;
+        return q.remaining > daysLeft + MISSING_DAY_MAX_RETRIES;
+    }
+
+    /**
+     * Delay until the next poll: normally next_poll_at; if tomorrow is still missing,
+     * ask again after 45 minutes (max. 4 times per day, only with enough quota).
+     *
+     * @param {object} body forecast payload
+     * @param {number|null} nextAt next_poll_at in epoch ms
+     */
+    nextPollDelay(body, nextAt) {
+        const now = Date.now();
+        const regular = nextAt ? nextAt - now + this.pollOffsetMs : FALLBACK_DELAY_MS;
+        if (this.hasNextDay(body)) {
+            this.missingDay = null;
+            return regular;
+        }
+        const tz = (body && body.timezone) || (this.prepared && this.prepared.tz) || 'UTC';
+        const today = localDate(now, tz);
+        if (!this.missingDay || this.missingDay.date !== today) {
+            this.missingDay = { date: today, retries: 0 };
+        }
+        if (regular <= MISSING_DAY_RETRY_MS) {
+            return regular;
+        }
+        if (this.missingDay.retries >= MISSING_DAY_MAX_RETRIES) {
+            this.log.info('pvnode still has no forecast for tomorrow, waiting for the next regular update');
+            return regular;
+        }
+        if (!this.quotaAllowsRetry()) {
+            this.log.info('pvnode has no forecast for tomorrow yet, no extra request (monthly quota is low)');
+            return regular;
+        }
+        this.missingDay.retries++;
+        this.log.info(
+            `pvnode has no forecast for tomorrow yet (computed ${body && body.computed_at}), ` +
+                `asking again in 45 min (${this.missingDay.retries}/${MISSING_DAY_MAX_RETRIES})`,
+        );
+        return MISSING_DAY_RETRY_MS;
+    }
+
     buildInclude() {
         const inc = ['default', 'strings'];
         const avail = this.available;
@@ -301,7 +374,7 @@ class Pvnode extends utils.Adapter {
             await this.setStateAsync('info.lastError', '', true);
 
             const next = body.next_poll_at ? Date.parse(body.next_poll_at) : NaN;
-            this.schedulePoll(Number.isFinite(next) ? next - Date.now() + this.pollOffsetMs : FALLBACK_DELAY_MS);
+            this.schedulePoll(this.nextPollDelay(body, Number.isFinite(next) ? next : null));
             if (manual) {
                 this.log.info('Manual refresh done');
             }
@@ -389,7 +462,8 @@ class Pvnode extends utils.Adapter {
             const included = cache.payload.included || [];
             const complete = included.includes('all') || wanted.every(g => included.includes(g));
             await this.setStateAsync('info.connection', true, true);
-            return { nextPollAt: complete && Number.isFinite(next) ? next : null };
+            await this.restoreQuota();
+            return { nextPollAt: complete && Number.isFinite(next) ? next : null, payload: cache.payload };
         } catch (err) {
             this.log.debug(`Cache not usable: ${err.message}`);
             return null;
@@ -673,10 +747,23 @@ class Pvnode extends utils.Adapter {
         }
     }
 
+    async restoreQuota() {
+        try {
+            const rem = await this.getStateAsync('info.requestsRemaining');
+            const reset = await this.getStateAsync('info.requestsReset');
+            if (rem && typeof rem.val === 'number') {
+                this.quota = { remaining: rem.val, reset: reset && reset.val ? String(reset.val) : null };
+            }
+        } catch (err) {
+            this.log.debug(`Quota not restored: ${err.message}`);
+        }
+    }
+
     async writeQuota(q) {
         if (!q) {
             return;
         }
+        this.quota = q;
         await this.setStateAsync('info.requestsLimit', quotaNumber(q.limit), true);
         await this.setStateAsync('info.requestsUsed', typeof q.used === 'number' ? q.used : null, true);
         await this.setStateAsync('info.requestsRemaining', quotaNumber(q.remaining), true);

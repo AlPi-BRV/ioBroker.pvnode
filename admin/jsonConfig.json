@@ -125,7 +125,7 @@
         "marginTop": 30
       },
       "xs": 12,
-      "sm": 6,
+      "sm": 12,
       "md": 6,
       "lg": 6,
       "xl": 6
@@ -142,13 +142,35 @@
         "marginTop": 16,
         "marginRight": 16,
         "marginBottom": 16,
-        "cursor": "pointer"
+        "cursor": "pointer",
+        "maxWidth": "100%"
       },
       "xs": 12,
       "sm": 6,
-      "md": 6,
-      "lg": 6,
-      "xl": 6
+      "md": 3,
+      "lg": 3,
+      "xl": 3
+    },
+    "_donatePaypal": {
+      "type": "staticImage",
+      "src": "paypal.png",
+      "href": "https://paypal.me/AlPiBRV",
+      "style": {
+        "width": 200,
+        "height": 50,
+        "display": "block",
+        "marginLeft": "auto",
+        "marginTop": 16,
+        "marginRight": 16,
+        "marginBottom": 16,
+        "cursor": "pointer",
+        "maxWidth": "100%"
+      },
+      "xs": 12,
+      "sm": 6,
+      "md": 3,
+      "lg": 3,
+      "xl": 3
     }
   }
 }
