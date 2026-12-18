@@ -12,8 +12,8 @@
 
 [![NPM](https://nodei.co/npm/iobroker.pvnode.png?downloads=true)](https://nodei.co/npm/iobroker.pvnode/)
 
-<a href="https://buymeacoffee.com/alpi_brv"><img src="admin/coffee.png" alt="Buy me a coffee" width="200"></a>
-<a href="https://paypal.me/AlPiBRV"><img src="admin/paypal.png" alt="Coffee via PayPal" width="200"></a>
+<a href="https://buymeacoffee.com/alpi_brv"><img src="admin/coffee-small.png" alt="Buy me a coffee" width="160" height="40"></a>
+<a href="https://paypal.me/AlPiBRV"><img src="admin/paypal-small.png" alt="Coffee via PayPal" width="160" height="40"></a>
 
 **PV production forecast from [pvnode.com](https://pvnode.com) (API v2) for ioBroker.**
 
