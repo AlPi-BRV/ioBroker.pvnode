@@ -152,6 +152,6 @@ Many thanks to the pvnode team for providing their service and the public API th
 
 MIT License
 
-Copyright (c) 2026 AlPi-BRV <alex@1-5worlds.de>
+Copyright (c) 2026-2027 AlPi-BRV <alex@1-5worlds.de>
 
 See [LICENSE](LICENSE).
